@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Финансовый рентген бизнеса | Интерактивное КП</title>
+    <!-- Подключаем Tailwind CSS для стилей -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем Chart.js для отрисовки графиков на дашборде -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Подключаем html2pdf для генерации отчетов -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Подключаем шрифты Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        fintech: {
+                            dark: '#0B1120', // Глубокий синий/графит
+                            card: '#1E293B',
+                            accent: '#10B981', // Изумрудный
+                            warning: '#F43F5E', // Красный для потерь
+                            text: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0B1120; color: #F8FAFC; overflow-x: hidden; }
+        /* Скрытие шагов */
+        .step { display: none; opacity: 0; transition: opacity 0.5s ease-in-out; }
+        .step.active { display: block; opacity: 1; }
+        
+        /* Стилизация ползунка */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #10B981;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 4px;
+        }
+        
+        /* Анимация пульсации для счетчика потерь */
+        @keyframes pulse-red {
+            0% { transform: scale(1); color: #F43F5E; }
+            50% { transform: scale(1.05); color: #FF1744; text-shadow: 0 0 15px rgba(244, 63, 94, 0.6); }
+            100% { transform: scale(1); color: #F43F5E; }
+        }
+        .animate-loss {
+            animation: pulse-red 0.5s ease-in-out;
+        }
+
+        /* Эффект блюра для лид-формы */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+    <!-- HEADER -->
+    <header class="w-full p-6 border-b border-gray-800">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                <svg class="w-6 h-6 text-fintech-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                CFO Pro
+            </div>
+            <div class="text-sm text-gray-400">Система финансового контроля</div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div class="max-w-4xl w-full">
+
+            <!-- ================= ШАГ 1: ЗАХВАТ ВНИМАНИЯ ================= -->
+            <div id="step-1" class="step active text-center">
+                
+                <!-- Блок с фото эксперта -->
+                <div class="flex flex-col items-center mb-8">
+                    <div class="relative w-32 h-32 rounded-full overflow-hidden border-2 border-fintech-accent shadow-[0_0_25px_rgba(16,185,129,0.3)] mb-4">
+                        <img src="https://i.yapx.ru/d8i67.jpg" alt="Нелли Воробьева - Финансовый эксперт" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/200x200/1E293B/10B981?text=CFO'">
+                    </div>
+                    <div class="inline-flex flex-col bg-gray-900/80 backdrop-blur-md border border-gray-700 px-8 py-3 rounded-2xl shadow-lg relative">
+                         <!-- Маленькая иконка-бейдж -->
+                         <div class="absolute -top-3 -right-3 bg-fintech-accent text-gray-900 rounded-full p-1.5 shadow-md">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="text-white font-bold text-xl mb-1">Нелли Воробьева</span>
+                        <span class="text-xs text-fintech-accent font-semibold uppercase tracking-wider">Финансовый директор на аутсорсе</span>
+                        <div class="mt-3 pt-3 border-t border-gray-700/50">
+                            <p class="text-xs text-gray-400 italic">«Помогаю бизнесу расти в прибыли, а не только в обороте»</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h1 class="text-3xl md:text-5xl font-bold mb-6 leading-tight mt-6">
+                    Узнайте, сколько денег теряет ваш бизнес прямо сейчас <span class="text-fintech-warning">из-за отсутствия системы в финансах</span>
+                </h1>
+                <p class="text-gray-400 mb-10 text-lg">Пройдите 1-минутный рентген и получите персональный дашборд с точками роста прибыли.</p>
+                
+                <div class="bg-fintech-card rounded-2xl p-8 max-w-2xl mx-auto shadow-2xl border border-gray-700">
+                    <div class="mb-6 text-left">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Ваша сфера деятельности</label>
+                        <select id="niche-select" class="w-full bg-gray-800 border border-gray-600 rounded-lg p-3 text-white focus:outline-none focus:border-fintech-accent">
+                            <option value="services">Услуги</option>
+                            <option value="production">Производство</option>
+                            <option value="retail">Торговля</option>
+                            <option value="it">IT / Digital</option>
+                            <option value="construction">Строительство</option>
+                            <option value="other">Другое</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-10 text-left">
+                        <label class="block text-sm font-medium text-gray-300 mb-4 flex justify-between">
+                            <span>Примерный среднемесячный оборот (руб)</span>
+                            <span id="revenue-display" class="font-bold text-fintech-accent text-lg">5 000 000 ₽</span>
+                        </label>
+                        <input type="range" id="revenue-slider" min="500000" max="100000000" step="500000" value="5000000">
+                        <div class="flex justify-between text-xs text-gray-500 mt-2">
+                            <span>500 тыс.</span>
+                            <span>100+ млн.</span>
+                        </div>
+                    </div>
+
+                    <button onclick="startQuiz()" class="w-full bg-fintech-accent hover:bg-emerald-400 text-gray-900 font-bold text-lg py-4 px-6 rounded-lg transition duration-300 shadow-[0_0_15px_rgba(16,185,129,0.4)] flex justify-center items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        Запустить финансовый рентген
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= ШАГ 2: УМНЫЙ КВИЗ ================= -->
+            <div id="step-2" class="step">
+                <!-- Верхняя панель со счетчиком (Sticky) -->
+                <div class="bg-gray-900 border border-gray-700 rounded-xl p-4 mb-8 flex justify-between items-center shadow-lg sticky top-4 z-10">
+                    <div>
+                        <div class="text-sm text-gray-400">Прогресс диагностики</div>
+                        <div class="flex items-center gap-1 mt-1">
+                            <div class="h-2 w-8 bg-fintech-accent rounded"></div>
+                            <div id="progress-2" class="h-2 w-8 bg-gray-700 rounded transition-colors"></div>
+                            <div id="progress-3" class="h-2 w-8 bg-gray-700 rounded transition-colors"></div>
+                            <div id="progress-4" class="h-2 w-8 bg-gray-700 rounded transition-colors"></div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Потенциальные потери в месяц</div>
+                        <div id="loss-counter" class="text-2xl md:text-3xl font-bold text-fintech-warning font-mono">0 ₽</div>
+                    </div>
+                </div>
+
+                <!-- Контейнер вопросов -->
+                <div class="bg-fintech-card rounded-2xl p-6 md:p-10 border border-gray-700 shadow-2xl relative overflow-hidden">
+                    <!-- Вопрос 1 -->
+                    <div id="question-1" class="quiz-question block">
+                        <h2 class="text-2xl font-semibold mb-6">Знаете ли вы свою точную чистую прибыль за прошлый месяц до копейки?</h2>
+                        <div class="space-y-3">
+                            <button onclick="answerQuestion(1, 0, 'green')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Да, у меня точный P&L</button>
+                            <button onclick="answerQuestion(1, 0.015, 'yellow')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Примерно понимаю, но без точного отчета</button>
+                            <button onclick="answerQuestion(1, 0.03, 'red')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Нет, считаем «по котлу» (сколько денег в кассе)</button>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 2 -->
+                    <div id="question-2" class="quiz-question hidden">
+                        <h2 class="text-2xl font-semibold mb-6">Случаются ли у вас кассовые разрывы (нечем платить поставщикам или сотрудникам в срок)?</h2>
+                        <div class="space-y-3">
+                            <button onclick="answerQuestion(2, 0, 'green')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Никогда, используем платежный календарь</button>
+                            <button onclick="answerQuestion(2, 0.02, 'yellow')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Бывает 1-2 раза в год</button>
+                            <button onclick="answerQuestion(2, 0.04, 'red')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Регулярно, перекрываемся кредитами/овердрафтом</button>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 3 -->
+                    <div id="question-3" class="quiz-question hidden">
+                        <h2 class="text-2xl font-semibold mb-6">Оцифрована ли ваша финансовая модель на ближайший год?</h2>
+                        <div class="space-y-3">
+                            <button onclick="answerQuestion(3, 0, 'green')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Да, есть план/факт и сценарное планирование</button>
+                            <button onclick="answerQuestion(3, 0.01, 'yellow')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Есть только простая табличка расходов</button>
+                            <button onclick="answerQuestion(3, 0.03, 'red')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Нет, живем в моменте, горизонт планирования месяц</button>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 4 -->
+                    <div id="question-4" class="quiz-question hidden">
+                        <h2 class="text-2xl font-semibold mb-6">Уверены ли вы, что структура вашего бизнеса безопасна и вы не переплачиваете налоги?</h2>
+                        <div class="space-y-3">
+                            <button onclick="answerQuestion(4, 0, 'green')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Да, проводили аудит, всё оптимизировано</button>
+                            <button onclick="answerQuestion(4, 0.015, 'yellow')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Сомневаюсь, бухгалтер делает «как всегда»</button>
+                            <button onclick="answerQuestion(4, 0.03, 'red')" class="w-full text-left p-4 rounded-lg border border-gray-600 hover:border-fintech-accent hover:bg-gray-800 transition">Точно переплачиваем / Боимся проверок налоговой</button>
+                        </div>
+                    </div>
+
+                    <!-- Всплывающий факт (появляется при негативном ответе) -->
+                    <div id="micro-fact" class="hidden mt-6 bg-gray-800/50 border border-gray-600 rounded-lg p-4 text-sm text-gray-300 flex gap-3 items-start">
+                        <svg class="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="fact-text">Текст факта</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= ШАГ 3: ЛИД-ФОРМА (GATING) ================= -->
+            <div id="step-3" class="step relative min-h-[500px]">
+                <!-- Фейковый фон дашборда для интриги -->
+                <div class="absolute inset-0 grid grid-cols-2 gap-4 p-4 opacity-30 select-none z-0 overflow-hidden">
+                    <div class="bg-gray-800 rounded-xl h-32"></div>
+                    <div class="bg-gray-800 rounded-xl h-32"></div>
+                    <div class="bg-gray-800 rounded-xl h-64 col-span-2"></div>
+                </div>
+                
+                <!-- Попап формы с блюром -->
+                <div class="absolute inset-0 flex items-center justify-center z-10 p-4">
+                    <div class="glass-panel p-8 rounded-2xl w-full max-w-md shadow-2xl text-center">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-fintech-accent/20 text-fintech-accent mb-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold mb-2">Рентген завершен</h2>
+                        <p class="text-gray-300 mb-6 text-sm">Мы проанализировали ответы и выявили <span class="text-white font-bold">критические зоны</span> потерь. Система сформировала ваш персональный дашборд.</p>
+                        
+                        <div class="space-y-3 text-left">
+                            <button onclick="submitMessenger('telegram')" class="w-full bg-[#2AABEE] hover:bg-[#229ED9] text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg flex items-center justify-center gap-3">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a11.968 11.968 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.892-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                                Отправить диагноз в Telegram
+                            </button>
+                            <button onclick="submitMessenger('whatsapp')" class="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg flex items-center justify-center gap-3">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                                Отправить диагноз в WhatsApp
+                            </button>
+                            <p class="text-xs text-gray-500 text-center mt-3">Отправим безопасную ссылку на дашборд. Без спама.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= ШАГ 4: ПЕРСОНАЛЬНЫЙ ДАШБОРД ================= -->
+            <div id="step-4" class="step">
+                <div id="dashboard-pdf-content" class="bg-[#0B1120] pb-4 px-2">
+                    <div class="text-center mb-8 pt-4">
+                        <h2 class="text-3xl font-bold mb-2">Ваш персональный финансовый диагноз</h2>
+                        <p class="text-gray-400">На основе ответов мы выявили следующие точки роста для вашего бизнеса.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <!-- Индекс здоровья -->
+                        <div class="bg-fintech-card p-6 rounded-2xl border border-gray-700 flex flex-col items-center justify-center">
+                            <div class="text-gray-400 text-sm mb-2 text-center">Индекс финансового<br>здоровья</div>
+                            <div class="relative w-32 h-32 flex items-center justify-center">
+                                <!-- Декоративный круг -->
+                                <svg class="absolute inset-0 w-full h-full transform -rotate-90">
+                                    <circle cx="64" cy="64" r="56" fill="transparent" stroke="#334155" stroke-width="12"></circle>
+                                    <circle id="health-circle" cx="64" cy="64" r="56" fill="transparent" stroke="#10B981" stroke-width="12" stroke-dasharray="351.85" stroke-dashoffset="0" class="transition-all duration-1000"></circle>
+                                </svg>
+                                <span id="health-score" class="text-4xl font-bold z-10">100</span>
+                            </div>
+                        </div>
+
+                        <!-- Общие потери -->
+                        <div class="bg-fintech-card p-6 rounded-2xl border border-gray-700 md:col-span-2 flex flex-col justify-center">
+                            <div class="text-gray-400 text-sm mb-1">Оценочные потенциальные потери:</div>
+                            <div id="final-loss" class="text-4xl md:text-5xl font-bold text-fintech-warning mb-4">0 ₽ <span class="text-lg text-gray-500 font-normal">/ мес</span></div>
+                            <p class="text-xs text-gray-500 border-l-2 border-gray-700 pl-3">
+                                *Расчет является оценочным на основе среднерыночных данных для отрасли "<span id="dashboard-niche-label" class="text-gray-300 font-bold">...</span>". Точный расчет упущенной выгоды возможен только после глубокого финансового аудита.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Детализация (График и Решения) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-fintech-card p-6 rounded-2xl border border-gray-700">
+                            <h3 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-2">Структура потерь</h3>
+                            <div class="relative h-64 w-full bg-fintech-card">
+                                <canvas id="lossChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-fintech-card p-6 rounded-2xl border border-gray-700">
+                            <h3 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-2 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Решение CFO на аутсорсе
+                            </h3>
+                            <p class="text-sm text-gray-300 mb-4">Что мы внедрим в ваш бизнес в первые 30 дней:</p>
+                            <ul id="solutions-list" class="space-y-3 text-sm text-gray-300">
+                                <!-- Список решений генерируется динамически -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Кейс (Динамический) -->
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-6 rounded-2xl border border-gray-700 mb-8 flex items-center gap-4 shadow-lg">
+                        <div class="hidden md:flex w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 items-center justify-center flex-shrink-0 border border-emerald-500/30">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                        <div>
+                            <h4 id="case-title" class="text-lg font-bold text-white mb-1">Кейс из вашей отрасли</h4>
+                            <p id="case-result" class="text-gray-400 text-sm leading-relaxed">Здесь будет результат внедрения финучета.</p>
+                        </div>
+                    </div>
+                </div> <!-- Конец блока для PDF -->
+
+                <!-- Действия с PDF -->
+                <div class="flex flex-col md:flex-row gap-4 mb-8 justify-center">
+                    <button onclick="downloadPDF()" class="bg-gray-800 border border-gray-600 hover:bg-gray-700 hover:border-gray-500 text-white font-medium py-3 px-6 rounded-lg transition duration-300 flex items-center justify-center gap-2 shadow-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Скачать PDF-версию отчета
+                    </button>
+                </div>
+
+                <!-- CTA -->
+                <div class="bg-gradient-to-r from-blue-900/50 to-fintech-card p-8 rounded-2xl border border-blue-800 text-center shadow-[0_0_30px_rgba(30,58,138,0.3)]">
+                    <h3 class="text-2xl font-bold mb-3">Остановите утечку денег из бизнеса</h3>
+                    <p class="text-gray-300 mb-6 max-w-2xl mx-auto">Запишитесь на бесплатный 15-минутный Zoom-разбор. Мы детально разберем ваш диагноз и покажем, как система финансового учета увеличит вашу чистую прибыль.</p>
+                    <button class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-lg py-4 px-8 rounded-lg transition duration-300 shadow-[0_0_20px_rgba(37,99,235,0.4)]">
+                        Выбрать время в календаре
+                    </button>
+                    <p class="text-xs text-gray-500 mt-4">Никакой продажи "в лоб". Только польза и факты.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full p-6 text-center text-gray-600 text-xs border-t border-gray-800 mt-auto">
+        &copy; 2024 CFO Pro. Все права защищены. Демо-версия интерактивного коммерческого предложения.
+    </footer>
+
+    <!-- ================= JAVASCRIPT ЛОГИКА ================= -->
+    <script>
+        // --- Состояние приложения ---
+        const state = {
+            revenue: 5000000,
+            niche: 'services',
+            baseInefficiencyRate: 0.02, // Базовая потеря 2% от оборота
+            currentLoss: 0,
+            targetLoss: 0,
+            healthScore: 100,
+            currentQuestion: 1,
+            breakdown: {
+                base: 0,
+                management: 0, // Учет (вопрос 1)
+                cashgap: 0,    // Разрывы (вопрос 2)
+                planning: 0,   // Планирование (вопрос 3)
+                taxes: 0       // Налоги (вопрос 4)
+            },
+            recommendations: []
+        };
+
+        // Факты для вывода при негативных ответах
+        const facts = {
+            1: "70% компаний без точного P&L переоценивают свою прибыль и тратят деньги, которых по факту нет.",
+            2: "Кассовый разрыв — главная причина банкротства прибыльных на бумаге компаний (около 82% случаев).",
+            3: "Отсутствие финансовой модели не позволяет безопасно масштабироваться и привлекать инвестиции.",
+            4: "Хаотичный налоговый учет часто приводит к штрафам, блокировкам счетов и субсидиарной ответственности."
+        };
+
+        const solutionsLib = {
+            1: "Внедрим управленческий учет (P&L, Cash Flow, Баланс), чтобы вы видели точную чистую прибыль до копейки.",
+            2: "Разработаем платежный календарь и систему согласования платежей, навсегда избавив вас от кассовых разрывов.",
+            3: "Оцифруем финмодель на 1-3 года вперед, настроим сценарное планирование для безопасного роста.",
+            4: "Проведем налоговый аудит, законно оптимизируем платежи и обезопасим структуру бизнеса."
+        };
+
+        const nicheSpecifics = {
+            services: "Внедрим биллинг и контроль маржинальности каждого часа работы сотрудников (Time-tracking).",
+            production: "Настроим расчет производственной себестоимости и контроль незавершенного производства.",
+            retail: "Оптимизируем оборачиваемость складских запасов и проведем ABC/XYZ анализ номенклатуры.",
+            it: "Оцифруем юнит-экономику (CAC/LTV) и внедрим контроль скорости сжигания бюджета (Burn rate).",
+            construction: "Внедрим контроль рентабельности пообъектно (КС-2/КС-3) и жесткое управление сметами.",
+            other: "Настроим систему ключевых финансовых метрик (KPI), адаптированную под вашу бизнес-модель."
+        };
+
+        const caseStudies = {
+            services: { title: "Кейс: Маркетинговое агентство", result: "Устранили кассовые разрывы и подняли рентабельность на 15% за счет контроля часов команды и правильного признания выручки." },
+            production: { title: "Кейс: Завод металлоконструкций", result: "Снизили себестоимость на 12% после аудита производственных потерь и внедрения модуля учета материалов." },
+            retail: { title: "Кейс: Сеть магазинов", result: "Высвободили 5 млн руб. замороженных средств из неликвидных остатков с помощью автоматического ABC-анализа." },
+            it: { title: "Кейс: IT-интегратор", result: "Привлекли 20 млн руб. инвестиций благодаря прозрачной оцифрованной финмодели и понятному P&L для инвестора." },
+            construction: { title: "Кейс: Строительная компания", result: "Спасли 8 млн руб. маржи, внедрив пообъектный учет. Перестали брать убыточные новые объекты, чтобы перекрыть старые долги." },
+            other: { title: "Кейс: B2B компания", result: "Увеличили чистую прибыль в 1.5 раза, просто перестав платить дивиденды из 'виртуальной' прибыли до формирования фондов." }
+        };
+        
+        const nicheLabels = {
+            services: "Сфера услуг", production: "Производство", retail: "Торговля (Ритейл/E-com)", 
+            it: "IT / Digital", construction: "Строительство", other: "Другая сфера"
+        };
+
+        // --- Утилиты ---
+        const formatCurrency = (value) => {
+            return new Intl.NumberFormat('ru-RU').format(Math.round(value)) + ' ₽';
+        };
+
+        const animateValue = (id, start, end, duration) => {
+            if (start === end) return;
+            const obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const currentVal = Math.floor(progress * (end - start) + start);
+                obj.innerHTML = formatCurrency(currentVal);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    obj.innerHTML = formatCurrency(end);
+                    // Добавляем эффект пульсации при обновлении
+                    obj.classList.remove('animate-loss');
+                    void obj.offsetWidth; // trigger reflow
+                    obj.classList.add('animate-loss');
+                }
+            };
+            window.requestAnimationFrame(step);
+        };
+
+        // --- Логика Шага 1 ---
+        const slider = document.getElementById('revenue-slider');
+        const revenueDisplay = document.getElementById('revenue-display');
+
+        slider.addEventListener('input', (e) => {
+            state.revenue = parseInt(e.target.value);
+            revenueDisplay.innerText = formatCurrency(state.revenue);
+        });
+
+        document.getElementById('niche-select').addEventListener('change', (e) => {
+            state.niche = e.target.value;
+        });
+
+        function showStep(stepId) {
+            document.querySelectorAll('.step').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(`step-${stepId}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startQuiz() {
+            // Инициализация базовых потерь
+            state.breakdown.base = state.revenue * state.baseInefficiencyRate;
+            state.targetLoss = state.breakdown.base;
+            
+            showStep(2);
+            
+            // Анимируем появление базовой цифры
+            setTimeout(() => {
+                animateValue("loss-counter", 0, state.targetLoss, 1000);
+                state.currentLoss = state.targetLoss;
+            }, 500);
+        }
+
+        // --- Логика Шага 2 (Квиз) ---
+        function answerQuestion(qNumber, lossRateMultiplier, status) {
+            // Расчет потерь по данному ответу
+            const newLoss = state.revenue * lossRateMultiplier;
+            
+            // Обновление состояния в зависимости от вопроса
+            if (qNumber === 1) state.breakdown.management = newLoss;
+            if (qNumber === 2) state.breakdown.cashgap = newLoss;
+            if (qNumber === 3) state.breakdown.planning = newLoss;
+            if (qNumber === 4) state.breakdown.taxes = newLoss;
+
+            // Обновление Health Score
+            if (status === 'red') state.healthScore -= 15;
+            if (status === 'yellow') state.healthScore -= 5;
+
+            // Добавление решения в итоговый список, если ответ не зеленый
+            if (status !== 'green' && !state.recommendations.includes(solutionsLib[qNumber])) {
+                state.recommendations.push(solutionsLib[qNumber]);
+            }
+
+            // Обновление счетчика потерь
+            const oldTarget = state.targetLoss;
+            state.targetLoss = state.breakdown.base + state.breakdown.management + state.breakdown.cashgap + state.breakdown.planning + state.breakdown.taxes;
+            
+            animateValue("loss-counter", oldTarget, state.targetLoss, 800);
+
+            // Показ факта (если ответ желтый/красный) или переход дальше
+            const factBox = document.getElementById('micro-fact');
+            if (status !== 'green') {
+                document.getElementById('fact-text').innerText = facts[qNumber];
+                factBox.classList.remove('hidden');
+                
+                // Небольшая задержка перед переходом к следующему вопросу
+                setTimeout(() => nextQuestion(qNumber), 2500);
+            } else {
+                factBox.classList.add('hidden');
+                setTimeout(() => nextQuestion(qNumber), 500);
+            }
+        }
+
+        function nextQuestion(currentQ) {
+            document.getElementById('micro-fact').classList.add('hidden');
+            document.getElementById(`question-${currentQ}`).classList.add('hidden');
+            
+            if (currentQ < 4) {
+                const nextQ = currentQ + 1;
+                document.getElementById(`question-${nextQ}`).classList.remove('hidden');
+                document.getElementById(`question-${nextQ}`).classList.add('block');
+                
+                // Обновление прогресс-бара
+                document.getElementById(`progress-${nextQ}`).classList.replace('bg-gray-700', 'bg-fintech-accent');
+            } else {
+                // Конец квиза
+                showStep(3);
+            }
+        }
+
+        // --- Логика Шага 3 (Лид-форма) ---
+        function submitMessenger(type) {
+            // В реальном проекте здесь будет:
+            // 1. Отправка UTM-меток, оборота и ответов в CRM (через Webhook).
+            // 2. Редирект в бота Telegram или WhatsApp с передачей уникального ID.
+            
+            console.log(`Пользователь выбрал ${type}. Отправка данных:`, state);
+            
+            // Для демо-версии имитируем бесшовный переход к дашборду
+            generateDashboard();
+            showStep(4);
+        }
+
+        // --- Логика Шага 4 (Дашборд) ---
+        let lossChartInstance = null;
+
+        function generateDashboard() {
+            // 1. Анимация финальных цифр
+            document.getElementById('final-loss').innerText = formatCurrency(state.targetLoss) + ' / мес';
+            
+            // Подстановка текста ниши
+            document.getElementById('dashboard-niche-label').innerText = nicheLabels[state.niche] || "Бизнес";
+
+            // Подстановка релевантного кейса
+            const caseData = caseStudies[state.niche] || caseStudies.other;
+            document.getElementById('case-title').innerText = caseData.title;
+            document.getElementById('case-result').innerText = caseData.result;
+
+            // 2. Анимация Health Circle
+            const healthCircle = document.getElementById('health-circle');
+            const circumference = 2 * Math.PI * 56; // r=56
+            const score = Math.max(10, state.healthScore); // минимум 10, чтобы не было совсем пусто
+            const offset = circumference - (score / 100) * circumference;
+            
+            setTimeout(() => {
+                document.getElementById('health-score').innerText = score;
+                healthCircle.style.strokeDashoffset = offset;
+                
+                if (score < 50) healthCircle.setAttribute('stroke', '#F43F5E'); // red
+                else if (score < 80) healthCircle.setAttribute('stroke', '#FBBF24'); // yellow
+            }, 500);
+
+            // 3. Генерация списка решений с учетом ниши
+            const ul = document.getElementById('solutions-list');
+            ul.innerHTML = '';
+            
+            if (state.recommendations.length === 0) {
+                state.recommendations.push("Провести стресс-тест текущей финансовой модели и найти скрытые резервы для масштабирования.");
+                state.recommendations.push("Оптимизировать стоимость привлечения капитала.");
+            }
+
+            // Ставим уникальное нишевое решение на первое место
+            const nicheSolution = nicheSpecifics[state.niche] || nicheSpecifics.other;
+            const finalSolutions = [nicheSolution, ...state.recommendations];
+
+            finalSolutions.forEach(rec => {
+                const li = document.createElement('li');
+                li.className = "flex gap-2 items-start";
+                li.innerHTML = `<svg class="w-5 h-5 text-fintech-accent flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span>${rec}</span>`;
+                ul.appendChild(li);
+            });
+
+            // 4. Отрисовка графика Chart.js
+            const ctx = document.getElementById('lossChart').getContext('2d');
+            
+            if (lossChartInstance) lossChartInstance.destroy();
+
+            const chartData = [
+                state.breakdown.base,
+                state.breakdown.management,
+                state.breakdown.cashgap,
+                state.breakdown.planning,
+                state.breakdown.taxes
+            ];
+
+            lossChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Базовая неэффективность', 'Учет и P&L', 'Кассовые разрывы', 'Отсутствие плана', 'Налоговые риски'],
+                    datasets: [{
+                        data: chartData,
+                        backgroundColor: [
+                            '#334155', // Base
+                            '#3B82F6', // Blue
+                            '#F43F5E', // Red
+                            '#FBBF24', // Yellow
+                            '#8B5CF6'  // Purple
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#94A3B8', font: { size: 11, family: 'Inter' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + formatCurrency(context.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('dashboard-pdf-content');
+            
+            // Настройки для экспорта PDF с темной темой
+            const opt = {
+                margin:       [10, 0, 10, 0], 
+                filename:     `CFO_Diagnosis_${new Date().toISOString().slice(0,10)}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#0B1120' },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Генерация PDF из HTML-контейнера
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
